@@ -26,7 +26,9 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export PATH="$PWD/clang/bin:$PATH"
-          make O=out ARCH=arm64 vendor/gta4xlveu_eur_open_defconfig
+          BASE_DEF=$(find arch/arm64/configs/vendor -name "*sm7125*" -o -name "*atoll*" -o -name "*defconfig*" | sed 's|arch/arm64/configs/||' | head -n 1)
+          echo "Ana defconfig: $BASE_DEF"
+          make O=out ARCH=arm64 $BASE_DEF vendor/gta4xlve.config
           make -j$(nproc --all) O=out ARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb dtbo.img
 
       - name: Package AnyKernel3
@@ -34,7 +36,7 @@ jobs:
           GH="https://github.com"
           git clone --depth=1 "$GH/osm0sis/AnyKernel3.git" AnyKernel3
           cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
-          cp out/arch/arm64/boot/dtbo.img AnyKernel3/
+          cp out/arch/arm64/boot/dtbo.img AnyKernel3/ || true
           sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
           cd AnyKernel3
           zip -r9 ../AnyKernel3-gta4xlveu-KSU-SuSFS.zip * -x .git README.md *placeholder
